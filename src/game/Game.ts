@@ -844,7 +844,8 @@ export class Game implements GameApi {
       tick(m);
       if (m.dead) this.deathFx(m, dt);
       else if (this.mode === 'duel') this.fight(m, foes, allies, dt, true, 40);
-      else { m.pos.copy(this.hero.pos); m.vel.copy(this.hero.vel); }
+      else { m.pos.copy(this.hero.pos); m.vel.copy(this.hero.vel); m.bb.face(this.hero.vel.x, this.hero.vel.z); }
+      if (!m.dead) m.bb.root.visible = this.mode === 'duel' || this.riding;
     }
     for (const [a, t] of this.reviveT) {
       const nt = t - dt; this.reviveT.set(a, nt);

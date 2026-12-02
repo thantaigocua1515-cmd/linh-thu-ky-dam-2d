@@ -1,6 +1,6 @@
-/* Painted UI icons generated with Meowa (art/meowa/ui/icons1), cut by art/tools/extract_ui.py. */
-const UI = import.meta.env.BASE_URL + 'ui/';
-const g = (k: string) => `<img class="ico" src="${UI}${k}.webp" alt="" draggable="false">`;
+/* UI icons generated with PixelLab (pl2d-work/gen_world.py). */
+const UI = import.meta.env.BASE_URL + 'assets/ui/';
+const g = (k: string) => `<img class="ico" src="${UI}${k}.png" alt="" draggable="false">`;
 export const ICON = {
   gold: g('gold'),
   talisman: g('talisman'),

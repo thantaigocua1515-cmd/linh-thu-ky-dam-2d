@@ -55,3 +55,5 @@ Shim strategy (minimal edits to game logic):
 - Actor/Hero/Dungeon/Combat rewritten (no THREE). Renderer.elev flattens terrain height; Combat host now {fxList,fx,...}; cast() pushes sheet vfx '<elkey>_<skillkind>'. NEXT: Game.ts
 - main.ts uses loadAssets; thumbs expected at public/assets/thumbs/<id>.png (pack.py must emit south rotation thumb).
 - 2026-12-02: tsc --noEmit PASSES with zero THREE imports. Game.ts ported (Renderer r, addBB/dropBB, SEAT map for rider, mount hidden when not riding, no follow for mount). NEXT: pack assets into public/assets (chars + thumbs + props + tiles + vfx), npm run build, browser smoke.
+- pack.py emits public/assets/thumbs/<name>.png; ran on out/sample (hero_nam, hoakylan) for smoke.
+- pl2d-work/gen_world.py: props/icons(ui/)/tiles/vfx generator, resumable (skips existing files). Log gen_world.log.
