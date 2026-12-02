@@ -19,7 +19,7 @@ const GROUND_COL: Record<Ground, [number, number, number]> = {
 const CH = 16; // chunk size in world units
 const TPX = 16; // baked texels per world unit
 const CELL = 2; // world units per 32px Wang tile
-const WANG_PAIRS = ['ash_lava', 'ash_path', 'ash_rock', 'bamboo_mud', 'grass_ash', 'grass_mud', 'grass_path', 'grass_plaza', 'grass_rock', 'grass_water', 'bamboo_path', 'mud_path', 'mud_poison', 'mud_rock', 'plaza_path', 'plaza_water', 'rock_poison'];
+const WANG_PAIRS = ['ash_lava', 'ash_path', 'ash_rock', 'bamboo_mud', 'grass_ash', 'grass_mud', 'grass_path', 'grass_plaza', 'grass_rock', 'grass_water', 'mud_path', 'mud_poison', 'mud_rock', 'plaza_path', 'plaza_water', 'rock_poison'];
 const WANG = new Map<string, { key: string; upper: string }>();
 for (const k of WANG_PAIRS) { const [lo, up] = k.split('_'); WANG.set(lo + '|' + up, { key: k, upper: up }); WANG.set(up + '|' + lo, { key: k, upper: up }); }
 export const TILE_IMAGES = [...WANG_PAIRS.map((k) => 'tiles/wang_' + k + '.png'), ...['grass', 'path', 'plaza', 'bamboo', 'mud', 'ash', 'rock', 'water', 'poison', 'lava', 'void'].map((k) => 'tiles/' + k + '.png')];
