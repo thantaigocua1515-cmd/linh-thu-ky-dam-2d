@@ -1,0 +1,57 @@
+# Linh Thú Kỳ Đàm 2D — progress
+
+## Intent (user, 2026-12-02)
+"làm một bản không dùng threejs. Giữ nguyên cơ chế và góc nhìn của game ... dùng pixelab pro của tôi làm toàn bộ mọi assets từ map, model, linh thú, VFX, animation, rig ... Có thể không cần dùng game engine càng tốt"
+- New repo thantaigocua1515-cmd/linh-thu-ky-dam-2d, separate Vercel deploy.
+- Stack: TypeScript + raw Canvas 2D + Vite (bundler only). No Three.js, no engine.
+- Port mechanics from /home/ubuntu/repos/linh-thu-ky-dam (src/data, src/state, src/net, api/_core.ts reused as-is; Game.ts/Combat.ts/World.ts logic ported to 2D x/z plane).
+- 2026-12-02 11:47 user: "chốt làm đi làm luôn phần cưỡi linh thú nhé. Không xài tính năng hộ vệ nữa" -> style APPROVED, RIDING IS BACK (port from old repo commit fa3db06 = v1-meowa riding logic; reference copy at ~/ref/src). No guard feature.
+- Show asset preview to user before mass generation.
+
+## PixelLab (key PIXELLAB_API_KEY_PRO, Tier 1, 2000 gens)
+- Client: /home/ubuntu/repos/pl2d-work/pl.py (needs User-Agent header, backblaze URLs 403 for python UA).
+- create-character-v3 (64px hero = 2 gens, 80px beast = 2 gens), view low top-down; template_id mannequin / horse|dog|cat|lion|bear / custom.
+- Export frames: GET /characters/{id}/zip -> <Anim>/rotations|animations/<dir>/frame_xxx.png + metadata.json.
+- Valid animation templates: walking, walking-4/6/8-frames, running-4/6/8-frames, breathing-idle, idle, fight-stance-idle-8-frames, fireball, taking-punch, falling-back-death, attack, walk, jump, throw-object, lead-jab, high-kick, bark, cross-punch, crouched-walking ... (1 gen/direction).
+- Tileset: POST /create-tileset mode pro, view low top-down, 32px, Wang corners (sample grass→dirt looked great).
+- VFX: POST /vfx artist lite (~1 gen), game_pack true.
+- Music needs Tier 2 (not available). SFX OK (/sound-effects).
+- Sample character ids: hero_nam 8a12993b-ef56-477d-b777-0e628674cfbe, hoakylan 56583222-0c5e-47fd-80d0-f8183c638c2c.
+
+## Status
+- [x] Style samples: hero_nam + hoakylan rotations, grass/dirt tileset.
+- [ ] Sample animations + VFX -> preview to user
+- [ ] Mass generation
+- [ ] Engine-less Canvas2D game port
+- [ ] Tests, deploy
+
+## Pipeline (pl2d-work)
+- specs.py: CHARS (20 chars: tpl mannequin/horse/dog/cat/bear/custom, size), action prompts, DIRS5 + MIRROR (west side via free /mirror endpoint).
+- gen_chars.py: resumable (out/chars/state.json), 8-slot semaphore, template mode for skeleton chars, v3 mode for custom, ride anim (v3, RIDE_ACT) for heroes, exports out/chars/<name>.zip. Log gen_chars.log.
+- Ride test: v3 ride pose = crouched seated-ish; plan: draw mount, then rider clipped to upper body at saddle anchor.
+
+## 2D design
+- World coords reuse old units (x,z), HALF=150, TOWN_R=27, PORTALS/SPOTS/SANCT_BOX, weights()/rawHeight() noise math ported (no THREE). liquid = h<-0.05 (water/poison/lava by biome), blocked = h>6 or cliff.
+- Pure top-down screen mapping: screen = (x,z)*PPU, PPU=16 px/unit at zoom 1 (tile 32px = 2 units). Depth sort by z (feet).
+- Terrain: runtime-baked chunk canvases from PixelLab Wang tilesets (corner-based).
+- Old files to port: Game.ts(1227), Combat.ts, Actor.ts, Hero.ts, Dungeon.ts, World.ts, panels.ts, hud.ts, Sfx.ts; data/state/net/api reusable nearly as-is.
+- gen_chars.py restarted 04:52 with atomic multi-slot acquire (old per-slot Semaphore deadlocked). hero_nu id afef0975-95e8-4c58-ae6c-488d20b85924 (was pending at restart; rerun gen_chars.py to fill failed anims).
+- Scaffold: package.json/tsconfig/vite.config (dev API plugin, port 5188)/index.html; copied src/data (species, beast, noise), src/state/save.ts (key ltkd2-save-v1), src/net/net.ts, api/_core.ts (redis prefix ltkd2:), api/game.ts. Next: src/main.ts + engine (canvas, assets loader, world tiles, actors, combat, UI ported from ~/ref).
+- src/core/vec.ts (Vec3 replacing THREE.Vector3), src/world/World.ts rewritten 2D: same math; props[] {key,x,z,h,flip,glow,sway,flat} + groundAt() Ground types. Prop keys needing PixelLab map-objects: fountain house_inn house_temple house_tower house_a house_b house_c house_forge stall board fence pen incubator arena(flat) lantern wall lion well shrine portal_bamboo/swamp/volcano t_bamboo t_maple t_pine t_cherry t_willow bush flowers t_swamp mushroom reeds t_burnt crystal_fire crystal_poison rock rock_lava.
+- pl2d-work/pack.py: ZIP -> public/assets/chars/<name>.png sheet + manifest.json {name:{s,foot,top,k:{kind:{row,n,have}}}}; rows = kind.row + dirIndex, DIRS=[east,south-east,south,south-west,west,north-west,north,north-east] (index = round(atan2(dz,dx)/45deg)); 'rot' row = 8 static rotations in columns. Missing dirs mirrored at pack time. gen_chars.py patched: no-template kinds fall back to v3 prompts.
+
+## Port plan (decided 2026-12-02, continue from here)
+Copied verbatim from ~/ref/src (= old repo v1-meowa, has THREE): src/game/{Game,Combat,Actor,Hero,Dungeon,Sfx}.ts, src/ui/*, src/main.ts, src/vite-env.d.ts, src/world/noise.ts; ~/ref/src/styles.css still to copy. ui/* and Sfx have NO THREE -> keep.
+Shim strategy (minimal edits to game logic):
+- render/Billboard2D.ts: same API as old Billboard (root{position:Vec3,visible}, height, width, facing, u{uFlash,uHue,uShiny,uGlowAmt,uDissolve}.value, setFacing(dx), lunge(), animate(dt,moving,phase,fly,framed), playFrames->replace with char/kind/dir/t fields). Registered into Scene2D list; renderer sorts by root.position.z and draws sheet cell from manifest (public/assets/chars). flash = white composite; shiny = ctx.filter hue-rotate; dissolve = alpha.
+- render/Particles2D.ts: same emit(p:Vec3,n,EmitOpts) API (colors as css strings), additive 'lighter' composite glow dots.
+- Combat.ts: replace THREE meshes with fx records {kind ring|slash|tele|bubble|bolt|proj, pos, t, life, size, color, follow, pts} drawn by renderer; keep all gameplay math. Also add PixelLab VFX sprite-sheets per element (vfx manifest) on skill cast.
+- Camera: screen = ((x-cx)*ppu + W/2, (z-cz)*ppu - y*ppu + H/2), ppu = 26*zoom (desktop) ; sprites low top-down.
+- Ground: chunked canvases (16x16 world units) baked from World.groundAt() + PixelLab tilesets; until tilesets ready use colored noise.
+- Riding: Hero gets kind 'ride' when riding; draw mount actor sprite (walk/idle by speed, dir same as hero), then hero 'ride' frame offset up by mount saddle height = manifest(mount).top-based (per species offset table RIDE_OFS in render). Hero draws after mount for south/east/west dirs; for north dirs hero still after (sits on back). Mount is NOT a follower: when riding pos=hero pos; when not riding mount actor hidden (no follow) — decision: unmounted mount stays hidden (summoned on R). HUD label 'Thú cưỡi'.
+- Game.ts old line refs: rebuildTeam 164, setMount 213, input 400-436, capture ~540-612, toScreen 615, dungeon 701-830, ally AI ~840-900, wild spawn ~930-960, hero move ~970-1000, ghosts ~1005-1040, camera 1041-1085, resize 1130-1140, loop/render 1145-1200, hooks 1210.
+- render/{Billboard2D,Particles2D,assets}.ts written. Next: render/Renderer.ts (camera, ground chunks, sorted draw, fx), then edit Actor/Hero/Combat/Dungeon/Game to use them.
+- render/Renderer.ts written (ground chunk bake w/ optional tiles/<ground>.png, props/<key>.png, sorted chars, rider compositing via draw(..., {hero,mount,seat}), fx kinds incl 'sheet' vfx/<name>.png horizontal strip, particles, overlays bars/labels).
+- Actor/Hero/Dungeon/Combat rewritten (no THREE). Renderer.elev flattens terrain height; Combat host now {fxList,fx,...}; cast() pushes sheet vfx '<elkey>_<skillkind>'. NEXT: Game.ts
+- main.ts uses loadAssets; thumbs expected at public/assets/thumbs/<id>.png (pack.py must emit south rotation thumb).
+- 2026-12-02: tsc --noEmit PASSES with zero THREE imports. Game.ts ported (Renderer r, addBB/dropBB, SEAT map for rider, mount hidden when not riding, no follow for mount). NEXT: pack assets into public/assets (chars + thumbs + props + tiles + vfx), npm run build, browser smoke.
