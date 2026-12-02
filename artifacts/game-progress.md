@@ -66,3 +66,11 @@ Shim strategy (minimal edits to game logic):
 - basePpu tăng 30/36/44 để nhân vật to hơn.
 - Debug hooks: `__ltkd.give(id)`, `__ltkd.ride()`, `?autostart&hero=hero_nam`.
 - Pending: gen_chars (hero_nam attack/ride, hero_nu, linhho, truchung, thanhloc, phongthu, tinhthach, nhamquy), pack toàn bộ, QA đầy đủ, deploy Vercel.
+
+## Cập nhật (bộ nhân vật đầy đủ + deploy)
+- PixelLab: đủ idle/walk/attack/hit 8 hướng cho 18 linh thú + 3 trùm; hero nam/nữ thêm ride. Balance còn ~862.
+- Ghế cưỡi Trúc Hùng (gấu đứng 2 chân) nâng 0.8 → hero ngồi trên vai.
+- HUD: bảng nhiệm vụ nền tối (bỏ viền tooltip làm chữ khó đọc), hàng tài nguyên dời lên trên nhiệm vụ.
+- QA script `pl2d-work/qa.mjs`: đánh (107→35 máu), thu phục (2→3 thú), Q kỹ năng, R cưỡi, lưu+tải lại giữ 3 thú, vào phụ bản volcano (3 quái đợt 1), 0 lỗi console/404.
+- Deploy: Vercel project riêng `linh-thu-ky-dam-2d`, https://linh-thu-ky-dam-2d.vercel.app, `/api/game` ping → store=redis (prefix `ltkd2:`).
+- Chưa: đánh hết phụ bản/trùm, đấu trường online, chợ, điện thoại thật.
