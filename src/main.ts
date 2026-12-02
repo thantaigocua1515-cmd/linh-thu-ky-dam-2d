@@ -56,6 +56,6 @@ function menu(): void {
 
 void preload().then(() => {
   const q = new URLSearchParams(location.search);
-  if (q.has('autostart')) { const s = loadSave() ?? newSave('Thử Nghiệm', 'hero_nu'); writeSave(s); start(s); return; }
+  if (q.has('autostart')) { const s = loadSave() ?? newSave('Thử Nghiệm', (q.get('hero') as Save['hero']) || 'hero_nu'); writeSave(s); start(s); return; }
   menu();
 });

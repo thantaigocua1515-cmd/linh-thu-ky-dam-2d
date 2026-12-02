@@ -51,7 +51,7 @@ export class Combat {
     this.h.fx.emit(p, crit ? 26 : 12, { color, color2: '#ffffff', speed: crit ? 6 : 4, up: 2, life: 0.45, size: crit ? 0.42 : 0.3, gravity: 6, shape: 1, intensity: 1.5 });
     this.h.onHit(t, dmg, crit, color);
     this.h.sfx(crit ? 'crit' : 'hit');
-    if (crit) this.h.shake(0.25);
+    if (crit) { this.h.shake(0.25); this.sheet('hit', p.clone(), Math.max(1.4, t.height * 1.1), 0.4); }
     if (t.hp <= 0 && !t.dead) { t.dead = true; this.h.onKill(t, a); }
     return dmg;
   }

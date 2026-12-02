@@ -1,6 +1,7 @@
 import { Vec3, clamp } from '../core/vec';
 import { Renderer, type Overlay, type FxRec } from '../render/Renderer';
 import { Billboard } from '../render/Billboard2D';
+import { image } from '../render/assets';
 import { World, SPOTS, PORTALS, SANCT_BOX, TOWN_R, HALF } from '../world/World';
 import { Dungeon, DUN_X } from './Dungeon';
 import { Actor } from './Actor';
@@ -487,7 +488,8 @@ export class Game implements GameApi {
     this.panels.open(id);
   }
   private sealTex: HTMLCanvasElement | null = null;
-  private talismanTex(): HTMLCanvasElement {
+  private talismanTex(): CanvasImageSource {
+    const pl = image('ui/talisman.png'); if (pl?.complete && pl.naturalWidth) return pl;
     if (this.sealTex) return this.sealTex;
     const c = document.createElement('canvas'); c.width = 32; c.height = 48; const x = c.getContext('2d')!;
     x.fillStyle = '#f3d36a'; x.fillRect(4, 2, 24, 44); x.strokeStyle = '#8a4a10'; x.lineWidth = 2; x.strokeRect(4, 2, 24, 44);
@@ -537,7 +539,7 @@ export class Game implements GameApi {
       c.seal.pos.lerpVectors(from, tgt, k); c.seal.pos.y += Math.sin(k * Math.PI) * 2.2;
       c.seal.ang = k * 12;
       this.fx.emit(c.seal.pos, 2, { color: '#ffe08a', speed: 0.4, life: 0.4, size: 0.25, intensity: 2.5 });
-      if (k >= 1) { c.stage = 1; c.t = 0; c.seal.ang = 0; this.combat.ring(new Vec3(a.pos.x, gy + 0.05, a.pos.z), 2, '#ffe08a', 0.6); this.sfx.play('cast'); }
+      if (k >= 1) { c.stage = 1; c.t = 0; c.seal.ang = 0; this.combat.ring(new Vec3(a.pos.x, gy + 0.05, a.pos.z), 2, '#ffe08a', 0.6); this.combat.sheet('capture', new Vec3(a.pos.x, gy, a.pos.z), Math.max(2.4, a.height * 1.6), 1.2); this.sfx.play('cast'); }
     } else if (c.stage === 1) {
       const k = Math.min(1, c.t / 0.55);
       a.bb.u.uDissolve.value = k; a.bb.u.uFlash.value = 0.6;
@@ -1015,7 +1017,7 @@ export class Game implements GameApi {
     }
   }
   /** Pixels per world unit before zoom; phones get a wider view. */
-  basePpu(): number { const m = Math.min(this.r.W, this.r.H); return m < 520 ? 22 : m < 800 ? 26 : 32; }
+  basePpu(): number { const m = Math.min(this.r.W, this.r.H); return m < 520 ? 30 : m < 800 ? 36 : 44; }
   private updateCamera(dt: number): void {
     const h = this.hero, duel = this.mode === 'duel';
     const look = duel ? new Vec3(DUN_X, 0, 2) : new Vec3(h.pos.x + h.vel.x * 0.2, 0, h.pos.z + h.vel.z * 0.15 - 0.6);
@@ -1170,6 +1172,8 @@ export class Game implements GameApi {
       setTime: (t: number) => { this.time = t; },
       dungeon: (k: DKey) => this.startDungeon(k),
       duel: () => this.startDuel(null),
+      give: (id: string, lv = 5) => { const b = makeBeast(id, lv, this.rnd); this.save.beasts.push(b); if (SPECIES_BY_ID[id].mount) this.setMount(b.uid); return b.uid; },
+      ride: () => this.toggleRide(),
       spawn: (id: string, lv = 3) => { const a = new Actor(makeBeast(id, lv, this.rnd), 'wild'); a.pos.set(this.hero.pos.x + 4, 0, this.hero.pos.z - 2); a.home.copy(a.pos); this.addBB(a.bb, a.ov); this.wilds.push(a); return a; },
     };
   }

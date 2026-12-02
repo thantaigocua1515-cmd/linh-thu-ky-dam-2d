@@ -58,3 +58,11 @@ Shim strategy (minimal edits to game logic):
 - pack.py emits public/assets/thumbs/<name>.png; ran on out/sample (hero_nam, hoakylan) for smoke.
 - pl2d-work/gen_world.py: props/icons(ui/)/tiles/vfx generator, resumable (skips existing files). Log gen_world.log.
 - 2026-12-02 05:2x: props(43)/icons(24)/skin(14)/tiles(8 of 11) generated; vfx gen fixed to use GIF from /vfx/effects (gen_world3.log). Budget ~1229 left at 05:20.
+
+## Cập nhật (cưỡi + VFX)
+- Riding smoke (hoakylan + hero_nam): riding=true, heroKind=ride, mount composited ở 6 hướng, không lỗi console.
+- Cây/bụi/đá được tạo lại với view `side` (pixen low top-down luôn vẽ đế ô đất isometric).
+- VFX: đủ mọi tổ hợp element_skill của species; thêm `capture` khi bùa chạm, `hit` khi chí mạng; bùa dùng icon PixelLab `ui/talisman.png`.
+- basePpu tăng 30/36/44 để nhân vật to hơn.
+- Debug hooks: `__ltkd.give(id)`, `__ltkd.ride()`, `?autostart&hero=hero_nam`.
+- Pending: gen_chars (hero_nam attack/ride, hero_nu, linhho, truchung, thanhloc, phongthu, tinhthach, nhamquy), pack toàn bộ, QA đầy đủ, deploy Vercel.
