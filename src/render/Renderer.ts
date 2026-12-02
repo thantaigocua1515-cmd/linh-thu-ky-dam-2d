@@ -166,9 +166,8 @@ export class Renderer {
       list.push({ z: p.z, f: () => {
         this.shadow(p.x, p.z, y, Math.max(0.35, bb.height * 0.28), bb.lift > 0 ? 0.18 : 0.3);
         if (isMount) {
-          const hb = rider!.hero, north = bb.dir >= 5 && bb.dir <= 7;
-          if (north) { this.drawChar(hb, p.x, y + rider!.seat + bb.lift, p.z - 0.02); this.drawChar(bb, p.x, y, p.z); }
-          else { this.drawChar(bb, p.x, y, p.z); this.drawChar(hb, p.x, y + rider!.seat + bb.lift, p.z + 0.02); }
+          const hb = rider!.hero;
+          this.drawChar(bb, p.x, y, p.z); this.drawChar(hb, p.x, y + rider!.seat + bb.lift, p.z + 0.02);
         } else this.drawChar(bb, p.x, y, p.z);
       } });
     }

@@ -954,7 +954,7 @@ export class Game implements GameApi {
     h.pos.x += h.vel.x * dt; h.pos.z += h.vel.z * dt;
     if (this.mode === 'world') this.world.resolve(h.pos, h.radius); else this.dungeon?.resolve(h.pos, h.radius);
     if (l > 0.1 && !this.capture) h.face(ix, iz);
-    h.riding = m ? m.bb.height * (SEAT[m.sp.id] ?? 0.5) + m.fly : 0;
+    h.riding = m ? m.bb.height * (SEAT[m.sp.id] ?? 0.5) : 0;
     if (h.hp < h.st.hp && !this.foes().length) h.setHp(h.hp + h.st.hp * 0.015 * dt);
     if (Math.hypot(h.vel.x, h.vel.z) > 1 && Math.floor(h.phase / Math.PI) !== Math.floor((h.phase - dt * 6) / Math.PI) && !m) this.sfx.play('step');
     if (m && Math.hypot(h.vel.x, h.vel.z) > 3 && this.frame % 3 === 0) this.fx.emit(new Vec3(h.pos.x, this.groundY(h.pos.x, h.pos.z) + 0.2 + m.fly, h.pos.z + 0.3), 1, { color: terr === 'lava' ? '#ff8a3a' : terr === 'water' ? '#8fd8ff' : terr === 'fly' ? '#e8f4ff' : '#d8c8a0', speed: 0.8, up: 0.8, life: 0.6, size: 0.35, drag: 2, intensity: terr === 'lava' ? 2.5 : 0.9 });
