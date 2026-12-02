@@ -224,7 +224,7 @@ export class Renderer {
         const s = (f.size * 2 * P) / fw, w = fw * s, h = im.naturalHeight * s;
         g.globalCompositeOperation = 'source-over';
         const x = f.follow ? this.sx(f.follow.pos.x) : gx, y = f.follow ? this.sy(f.follow.pos.z) : gy;
-        g.imageSmoothingEnabled = false; g.drawImage(im, fr * fw, 0, fw, im.naturalHeight, x - w / 2, y - h * 0.7, w, h);
+        g.imageSmoothingEnabled = false; g.drawImage(im, fr * fw, 0, fw, im.naturalHeight, x - w / 2, y - h * 0.55, w, h);
       }
     }
     g.restore();

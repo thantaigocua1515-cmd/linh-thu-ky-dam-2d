@@ -57,3 +57,4 @@ Shim strategy (minimal edits to game logic):
 - 2026-12-02: tsc --noEmit PASSES with zero THREE imports. Game.ts ported (Renderer r, addBB/dropBB, SEAT map for rider, mount hidden when not riding, no follow for mount). NEXT: pack assets into public/assets (chars + thumbs + props + tiles + vfx), npm run build, browser smoke.
 - pack.py emits public/assets/thumbs/<name>.png; ran on out/sample (hero_nam, hoakylan) for smoke.
 - pl2d-work/gen_world.py: props/icons(ui/)/tiles/vfx generator, resumable (skips existing files). Log gen_world.log.
+- 2026-12-02 05:2x: props(43)/icons(24)/skin(14)/tiles(8 of 11) generated; vfx gen fixed to use GIF from /vfx/effects (gen_world3.log). Budget ~1229 left at 05:20.
