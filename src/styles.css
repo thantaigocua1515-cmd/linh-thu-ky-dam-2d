@@ -94,11 +94,6 @@ kbd{display:inline-block;min-width:1.5em;padding:1px 6px;border-radius:5px;backg
   .team{bottom:auto;top:auto;left:170px;transform:none;bottom:14px}.card{width:70px}.card .por{width:38px!important;height:38px!important}
   .prompt{bottom:auto;top:120px}
 }
-@media (max-width:760px){
-  .hinfo{width:130px}.hav{width:46px;height:46px}.quest{display:none!important}.res{top:102px;max-width:200px}.minimap{width:96px;height:96px}.menu{right:116px;flex-direction:row;top:auto;bottom:auto;top:12px}.menu .mbtn{width:36px;height:36px}
-  .topc{top:118px}.toasts{top:150px}.zone b{font-size:14px}
-}
-@media (max-width:760px) and (pointer:coarse){.team{left:50%;transform:translateX(-50%);bottom:170px}}
 body.touchdev .stick{display:block}body.touchdev .touch{display:grid}
 
 /* ---------- windows ---------- */
@@ -135,7 +130,6 @@ body.touchdev .stick{display:block}body.touchdev .touch{display:grid}
 .mini{font-size:12px;opacity:.8}.on{}
 .sellrow{flex-wrap:wrap}.sellrow .btn{flex:1 1 92px}
 .hrow{flex-wrap:nowrap;min-width:0}.hlv{white-space:nowrap}.hname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:760px){.menu{right:12px;top:140px;flex-direction:column}.menu .mbtn{width:40px;height:40px}.toasts{top:330px}.topc{top:96px}.res{top:102px}}
 
 /* ---------- PixelLab UI skin (public/assets/ui/*.png) ---------- */
 .ico{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 2px 2px rgba(0,0,0,.55));-webkit-user-drag:none;pointer-events:none}
@@ -182,5 +176,42 @@ body.touchdev .stick{display:block}body.touchdev .touch{display:grid}
 .lbar i{position:absolute;left:15%;top:34%;bottom:26%;max-width:73.3%;box-shadow:0 0 8px #5fe0d0}
 .bossbar .bb{height:34px;border:0;border-radius:0;background:url(/assets/ui/bar_hp.png) center/100% 100% no-repeat;box-shadow:none;position:relative;overflow:visible}
 .bossbar i{position:absolute;left:15.5%;top:37%;bottom:25%;max-width:72%}
-@media (max-width:760px){.hinfo{width:140px}.hav{width:56px;height:60px}.mbtn,.menu .mbtn{width:42px;height:44px;padding:8px!important}.rightbox::before{top:48px;width:128px;height:124px}.zone{padding:8px 34px 12px}.win{border-width:34px 26px 28px;border-image-width:34px 26px 28px}.whd{margin:-22px -10px 4px;padding:16px 44px 20px}}
 .brow .bs{display:flex;flex-wrap:wrap;gap:2px 10px;font:600 12px var(--ui);text-shadow:none;color:#e6d6b0}
+
+/* ---- mobile layout (portrait phones) ---- */
+@media (max-width:760px){
+  .hinfo{width:150px}.hav{width:50px;height:54px}.quest{display:none!important}
+  .res{top:96px;max-width:180px}.minimap{width:96px;height:96px}.rightbox::before{top:48px;width:128px;height:124px}
+  .menu{right:10px;top:150px;flex-direction:column;gap:6px}.mbtn,.menu .mbtn{width:40px;height:42px;padding:7px!important}
+  .topc{top:124px}.zone{padding:6px 28px 10px}.zone b{font-size:14px}.toasts{top:200px;width:min(300px,80vw)}
+  .layer{place-items:end center}
+  .win,.win.wide{width:100vw;max-height:86vh;border:2px solid var(--gold2);border-image:none;border-bottom:0;border-radius:16px 16px 0 0;background:linear-gradient(#2e1e13f5,#1a110af5);padding:0 8px 8px}
+  .whd{margin:-14px -4px 4px;padding:12px 44px 16px;background-size:100% 100%}.whd .wt{font-size:17px}
+  .btn img.ico,.shoprow .btn img.ico{width:18px;height:18px;vertical-align:-3px}
+  .btn.gold,.btn.red{border-width:6px 12px}
+  .wbd{padding:2px 2px 6px;font-size:13px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .brow{flex-wrap:wrap;align-items:flex-start;gap:8px;padding:8px}.brow .por{width:56px!important;height:56px!important;flex:none}
+  .binfo{flex:1 1 calc(100% - 70px)}.binfo .bn{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.binfo .bm,.binfo .bp{font-size:12px}
+  .brow .bact,.brow-actions{width:100%;margin-top:4px;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+  .brow .bact .btn,.brow-actions .btn{padding:7px 6px;font-size:12.5px;min-height:34px}
+  .shoprow,.sellrow,.opp,.seller{gap:8px;padding:8px}.shoprow>div{flex:1;min-width:0}.shoprow b{display:block}.shoprow small{display:block;font-size:12px;opacity:.85}
+  .shoprow .btn.gold{flex:none;min-width:78px;padding:6px 8px;font-size:13px}.shoprow .btn svg{width:16px;height:16px}
+  .tabs{flex-wrap:wrap;gap:4px}.tabs .btn{flex:1 1 30%;padding:6px 4px;font-size:12.5px}
+}
+@media (max-width:760px) and (pointer:coarse){
+  .stick{left:16px;bottom:22px;width:120px;height:120px}
+  .touch{right:12px;bottom:18px;grid-template-columns:repeat(3,54px);gap:7px}.tb{width:54px;height:54px;padding:11px}.tb-atk{width:66px;height:66px}
+  .team{left:12px;bottom:156px;transform:none;gap:6px}.card{width:54px;border-width:10px 8px}.card .por{width:34px!important;height:34px!important}.card .cn{display:none}.card .empty{height:40px;font-size:9px;line-height:1.1}
+  .prompt{top:auto;bottom:240px;left:50%;transform:translateX(-50%);max-width:86vw}
+}
+/* ---- landscape phones ---- */
+@media (max-height:500px) and (pointer:coarse){
+  .hinfo{width:140px}.hav{width:42px;height:46px}.quest{display:none!important}.res{top:78px}
+  .minimap{width:84px;height:84px}.rightbox::before{top:40px;width:112px;height:108px}
+  .menu{right:auto;left:50%;transform:translateX(-50%);top:auto;bottom:8px;flex-direction:row;gap:6px}.mbtn,.menu .mbtn{width:36px;height:38px;padding:6px!important}
+  .stick{left:14px;bottom:14px;width:104px;height:104px}.knob{width:46px;height:46px;margin:-23px}
+  .touch{right:10px;bottom:10px;grid-template-columns:repeat(3,48px);gap:6px}.tb{width:48px;height:48px;padding:10px}.tb-atk{width:58px;height:58px}
+  .team{left:130px;bottom:54px;transform:none}.card{width:50px;border-width:10px 8px}.card .cn{display:none}.card .empty{height:34px;font-size:9px;line-height:1.1}.card .por{width:30px!important;height:30px!important}
+  .prompt{top:auto;bottom:110px}.toasts{top:70px}
+  .win,.win.wide{max-height:96vh;width:min(720px,96vw);border:2px solid var(--gold2);border-image:none;border-radius:14px;background:linear-gradient(#2e1e13f5,#1a110af5);padding:0 8px 8px}.whd{margin:-12px -4px 2px;padding:8px 44px 12px}
+}

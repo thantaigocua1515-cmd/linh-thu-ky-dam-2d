@@ -18,6 +18,11 @@ const GROUND_COL: Record<Ground, [number, number, number]> = {
 };
 const CH = 16; // chunk size in world units
 const TPX = 16; // baked texels per world unit
+const CELL = 2; // world units per 32px Wang tile
+const WANG_PAIRS = ['ash_lava', 'ash_path', 'ash_rock', 'bamboo_mud', 'grass_ash', 'grass_mud', 'grass_path', 'grass_plaza', 'grass_rock', 'grass_water', 'bamboo_path', 'mud_path', 'mud_poison', 'mud_rock', 'plaza_path', 'plaza_water', 'rock_poison'];
+const WANG = new Map<string, { key: string; upper: string }>();
+for (const k of WANG_PAIRS) { const [lo, up] = k.split('_'); WANG.set(lo + '|' + up, { key: k, upper: up }); WANG.set(up + '|' + lo, { key: k, upper: up }); }
+export const TILE_IMAGES = [...WANG_PAIRS.map((k) => 'tiles/wang_' + k + '.png'), ...['grass', 'path', 'plaza', 'bamboo', 'mud', 'ash', 'rock', 'water', 'poison', 'lava', 'void'].map((k) => 'tiles/' + k + '.png')];
 
 export class Renderer {
   readonly ctx: CanvasRenderingContext2D;
@@ -47,29 +52,34 @@ export class Renderer {
   toScreen(p: Vec3, h: number): { x: number; y: number } { return { x: this.sx(p.x), y: this.py(p.x, p.y + h, p.z) }; }
   toWorld(px: number, py: number): Vec3 { return new Vec3((px - this.W / 2) / this.ppu + this.cx, 0, (py - this.H / 2) / this.ppu + this.cz); }
 
+  /** Bake a chunk from PixelLab Wang tilesets: one 32px tile per 2x2 world units, picked by the ground at its 4 corners. */
   private bake(i: number, j: number): HTMLCanvasElement {
     const c = document.createElement('canvas'); c.width = c.height = CH * TPX;
-    const g = c.getContext('2d')!, img = g.createImageData(c.width, c.height), fn = this.groundFn!;
-    const S = 2, n = CH * S, cells: Ground[] = [];
-    for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) cells.push(fn(i * CH + a / S, j * CH + b / S));
-    const tile = (ground: Ground) => image('tiles/' + ground + '.png');
-    for (let py = 0; py < c.height; py++) for (let px = 0; px < c.width; px++) {
-      const a = Math.floor(px / (TPX / S)), b = Math.floor(py / (TPX / S));
-      const gnd = cells[b * (n + 1) + a];
-      const col = GROUND_COL[gnd];
-      const hsh = ((px * 73856093) ^ (py * 19349663) ^ (i * 83492791) ^ (j * 2654435761)) >>> 0;
-      const v = ((hsh % 997) / 997 - 0.5) * 18;
-      const k = (py * c.width + px) * 4;
-      img.data[k] = col[0] + v; img.data[k + 1] = col[1] + v; img.data[k + 2] = col[2] + v; img.data[k + 3] = 255;
-    }
-    g.putImageData(img, 0, 0);
-    // overlay PixelLab ground tiles where available, blended per cell
-    const T = TPX / S;
+    const g = c.getContext('2d')!, fn = this.groundFn!;
+    g.imageSmoothingEnabled = false;
+    const n = CH / CELL, P = CELL * TPX, H2 = P / 2, cn: Ground[] = [];
+    for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) cn.push(fn(i * CH + a * CELL, j * CH + b * CELL));
+    const full = (gnd: Ground, x: number, y: number, sx = 0, sy = 0, w = P) => {
+      const im = image('tiles/' + gnd + '.png');
+      if (im) g.drawImage(im, sx, sy, w, w, x, y, w, w);
+      else { const col = GROUND_COL[gnd]; g.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`; g.fillRect(x, y, w, w); }
+    };
     for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
-      const gnd = cells[b * (n + 1) + a], im = tile(gnd);
-      if (!im) continue;
-      const tw = im.naturalWidth, wx = ((i * n + a) * T) % tw, wy = ((j * n + b) * T) % im.naturalHeight;
-      g.drawImage(im, (wx + tw) % tw, (wy + im.naturalHeight) % im.naturalHeight, T, T, a * T, b * T, T, T);
+      const q = [cn[b * (n + 1) + a], cn[b * (n + 1) + a + 1], cn[(b + 1) * (n + 1) + a], cn[(b + 1) * (n + 1) + a + 1]];
+      const x = a * P, y = b * P;
+      const cnt = new Map<Ground, number>();
+      for (const t of q) cnt.set(t, (cnt.get(t) ?? 0) + 1);
+      if (cnt.size === 1) { full(q[0], x, y); continue; }
+      const kinds = [...cnt.entries()].sort((u, v) => v[1] - u[1]).map((e) => e[0]);
+      const A = kinds[0], B = kinds[1], pr = WANG.get(A + '|' + B);
+      const sheet = pr && image('tiles/wang_' + pr.key + '.png');
+      if (pr && sheet) {
+        let m = 0;
+        q.forEach((t, k) => { if (t === pr.upper || (t !== A && t !== B && pr.upper === B)) m |= 8 >> k; });
+        g.drawImage(sheet, (m % 4) * P, Math.floor(m / 4) * P, P, P, x, y, P, P);
+        continue;
+      }
+      q.forEach((t, k) => full(t, x + (k % 2) * H2, y + (k >> 1) * H2, (k % 2) * H2, (k >> 1) * H2, H2));
     }
     return c;
   }
@@ -114,7 +124,7 @@ export class Renderer {
     if (ki === c.k.rot) { col = bb.dir; row = ki.row; } else { col = Math.floor(bb.animT * fps) % ki.n; row = ki.row + bb.dir; }
     const u = bb.unit * this.ppu, w = S * u;
     const sx = this.sx(x), sy = this.sy(z, y + bb.lift);
-    const dx = sx - w / 2, dy = sy - c.foot * u;
+    const foot = c.feet?.[row] ?? c.foot, dx = sx - w / 2, dy = sy - foot * u;
     g.save();
     g.globalAlpha = bb.opacity * (1 - bb.u.uDissolve.value);
     if (bb.u.uHue.value) g.filter = `hue-rotate(${Math.round(bb.u.uHue.value * 360)}deg) saturate(1.3)`;
@@ -129,7 +139,7 @@ export class Renderer {
       g.drawImage(c.img, col * S, row * S, S, S, Math.round(dx), Math.round(dy), Math.round(w), Math.round(w));
     }
     g.restore();
-    return (c.foot - c.top) * u;
+    return (foot - c.top) * u;
   }
   private shadow(x: number, z: number, y: number, r: number, a: number): void {
     const g = this.ctx; g.fillStyle = `rgba(10,14,20,${a})`;

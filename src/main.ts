@@ -2,6 +2,7 @@ import './styles.css';
 if (navigator.maxTouchPoints > 0 || matchMedia('(pointer:coarse)').matches) document.body.classList.add('touchdev');
 import { Game } from './game/Game';
 import { loadAssets } from './render/assets';
+import { TILE_IMAGES } from './render/Renderer';
 import { loadSave, newSave, writeSave, type Save } from './state/save';
 import { h, esc } from './ui/dom';
 
@@ -20,7 +21,7 @@ const body = title.querySelector('.tbody') as HTMLElement;
 const bar = title.querySelector('.lbar i') as HTMLElement;
 
 async function preload(): Promise<void> {
-  await loadAssets((f) => { bar.style.width = (f * 100).toFixed(0) + '%'; });
+  await loadAssets((f) => { bar.style.width = (f * 100).toFixed(0) + '%'; }, TILE_IMAGES);
 }
 
 function start(save: Save): void {

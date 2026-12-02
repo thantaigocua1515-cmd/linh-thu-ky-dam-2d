@@ -11,6 +11,14 @@ const polar = (a: number, r: number) => new Vec3(Math.sin(a) * r, 0, -Math.cos(a
 export const PORTALS = { bamboo: polar(-0.7, 120), swamp: polar(1.4, 120), volcano: polar(3.49, 120) };
 const CONE = polar(3.05, 82);
 const GATES = { bamboo: polar(-0.7, TOWN_R), swamp: polar(1.4, TOWN_R), volcano: polar(3.49, TOWN_R) };
+const O = new Vec3(0, 0, 0);
+/** Streets inside the town walls: fountain to each gate, plus short lanes to the arena, shop and sanctuary. */
+const TOWN_ROADS: [Vec3, Vec3][] = [[O, GATES.bamboo], [O, GATES.swamp], [O, GATES.volcano], [O, new Vec3(0, 0, -11)], [new Vec3(-5, 0, 3), new Vec3(-13, 0, 6)], [new Vec3(5, 0, 3), new Vec3(9, 0, 7)]];
+/** Town buildings: centre x, z of the footprint, width, depth. The sprite's front edge sits at z + d/2, facing the street below it. */
+const HOUSES: [number, number, number, number, string][] = [
+  [-16, -4.5, 5, 4, 'house_inn'], [-9, -17.5, 4.5, 4, 'house_temple'], [15, -10, 5, 4, 'house_tower'], [9, -19.5, 4, 3.6, 'house_a'],
+  [-21, 2.5, 4, 3.6, 'house_b'], [3.5, 20, 4.5, 3.6, 'house_c'], [21.5, -10.5, 3.6, 3.4, 'house_forge'], [-18, 15.5, 3.6, 3.2, 'house_a'],
+];
 export const SPOTS = {
   spawn: new Vec3(0, 0, 7), shop: new Vec3(-13, 0, 5.5), market: new Vec3(-8, 0, 12), sanctuary: new Vec3(12.5, 0, 9),
   elder: new Vec3(7.5, 0, 6), incubator: new Vec3(6, 0, 13), arena: new Vec3(0, 0, -15), arenaNpc: new Vec3(4.5, 0, -10), fountain: new Vec3(0, 0, 0),
@@ -57,14 +65,14 @@ export class World {
     const h = this.heightAt(x, z);
     const b = this.biomeAt(x, z);
     if (b === 'town') {
-      if (r < 7 || Math.hypot(x - SPOTS.arena.x, z - SPOTS.arena.z) < 5 || Math.abs(x) < 1.6 || Math.abs(z) < 1.6) return 'plaza';
-      return 'grass';
+      if (r < 7.5 || Math.hypot(x - SPOTS.arena.x, z - SPOTS.arena.z) < 5.5) return 'plaza';
+      return this.townRoadDist(x, z) < 1.7 || this.roadDist(x, z) < 1.8 ? 'path' : 'grass';
     }
     if (this.roadDist(x, z) < 1.8) return 'path';
     if (h > 5.2) return 'rock';
     if (b === 'swamp') return 'mud';
     if (b === 'volcano') return 'ash';
-    return this.noise.fbm(x * 0.05 + 40, z * 0.05, 2) > 0.05 ? 'bamboo' : 'grass';
+    return 'grass';
   }
 
   weights(x: number, z: number): { town: number; bamboo: number; swamp: number; volcano: number } {
@@ -81,6 +89,15 @@ export class World {
     const w = this.weights(x, z);
     if (w.town > 0.5) return 'town';
     return w.bamboo > w.swamp && w.bamboo > w.volcano ? 'bamboo' : w.swamp > w.volcano ? 'swamp' : 'volcano';
+  }
+  townRoadDist(x: number, z: number): number {
+    let d = 1e9;
+    for (const [a, b] of TOWN_ROADS) d = Math.min(d, segDist(x, z, a, b));
+    return d;
+  }
+  /** True when (x, z) keeps margin m clear of every town building footprint. */
+  private clearOfHouses(x: number, z: number, m: number): boolean {
+    return HOUSES.every(([hx, hz, w, d]) => Math.abs(x - hx) > w / 2 + m || Math.abs(z - hz) > d / 2 + m);
   }
   roadDist(x: number, z: number): number {
     let d = 1e9;
@@ -168,12 +185,8 @@ export class World {
 
   private buildTown(): void {
     this.prop({ key: 'fountain', x: 0, z: 0, h: 4.5 }, 3.4);
-    const houses: [number, number, number, number, string][] = [
-      [-16, -6, 5, 4, 'house_inn'], [-9, -18, 4.5, 4, 'house_temple'], [16, -6, 5, 4, 'house_tower'], [10, -19, 4, 3.6, 'house_a'],
-      [-20, 6, 4, 3.6, 'house_b'], [-3, 20, 4.5, 3.6, 'house_c'], [21, 2, 3.6, 3.4, 'house_forge'], [-18, 15, 3.6, 3.2, 'house_a'],
-    ];
-    for (const [x, z, w, d, key] of houses) { this.prop({ key, x, z: z + d / 2, h: w * 1.25 }); this.blockBox(x, z, w + 0.4, d + 0.4); }
-    for (let i = 0; i < 4; i++) this.prop({ key: 'stall', x: -16 + i * 3.3, z: 9.5, h: 3, flip: i % 2 === 1 }, 1.3);
+    for (const [x, z, w, d, key] of HOUSES) { this.prop({ key, x, z: z + d / 2, h: w * 1.15 }); this.blockBox(x, z, w, d); }
+    for (let i = 0; i < 4; i++) this.prop({ key: 'stall', x: -20 + i * 3.2, z: 9.5, h: 2.8, flip: i % 2 === 1 }, 1.2);
     this.prop({ key: 'board', x: SPOTS.market.x, z: SPOTS.market.z - 1.2, h: 2.6 }, 1.2);
     const B = SANCT_BOX;
     for (let x = B.x0; x <= B.x1; x += 2) { this.prop({ key: 'fence', x, z: B.z0, h: 1.3 }); this.prop({ key: 'fence', x, z: B.z1, h: 1.3 }); }
@@ -187,12 +200,20 @@ export class World {
       const a = (i / segs) * Math.PI * 2;
       if (gateA.some((g) => angDist(a, g) < 0.13)) continue;
       const p = polar(a, TOWN_R + 0.5);
-      this.prop({ key: 'wall', x: p.x, z: p.z, h: 2.2 }, 0.75);
+      this.addBlocker(p.x, p.z, 0.75);
+      this.prop({ key: i % 3 === 0 ? 'bush' : 'hedge', x: p.x, z: p.z, h: 1.6, flip: i % 2 === 0 });
+      if (i % 7 === 3) { const q = polar(a, TOWN_R + 2.2); this.prop({ key: i % 14 === 3 ? 't_pine' : 't_cherry', x: q.x, z: q.z, h: 5, flip: i % 2 === 1, sway: 0.4 }, 0.6); }
     }
     for (const g of gateA) for (const s of [-1, 1]) { const p = polar(g + s * 0.15, TOWN_R + 0.5); this.prop({ key: 'lion', x: p.x, z: p.z, h: 2.4, flip: s > 0 }, 0.6); }
-    const lampSpots: [number, number][] = [[-5, 5], [5, 5], [-5, -5], [5, -5], [-11, 12], [10, 15], [-12, -11], [12, -12], [0, 13], [-22, -1], [22, -4]];
-    for (const [x, z] of lampSpots) this.prop({ key: 'lantern', x, z, h: 2.2, glow: 1 }, 0.3);
-    this.prop({ key: 'well', x: -6, z: -9, h: 2.2 }, 1);
+    for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + (i * Math.PI) / 2; this.prop({ key: 'lantern', x: Math.cos(a) * 8.3, z: Math.sin(a) * 8.3, h: 2.2, glow: 1 }, 0.3); }
+    for (const k of ['bamboo', 'swamp', 'volcano'] as const) {
+      const gt = GATES[k], L = Math.hypot(gt.x, gt.z), ux = gt.x / L, uz = gt.z / L;
+      for (let t = 12; t < L - 3; t += 6) for (const sd of [-1, 1]) {
+        const x = ux * t - uz * 2.6 * sd, z = uz * t + ux * 2.6 * sd;
+        if (this.clearOfHouses(x, z, 0.8) && this.townRoadDist(x, z) > 2.2) this.prop({ key: 'lantern', x, z, h: 2.2, glow: 1 }, 0.3);
+      }
+    }
+    this.prop({ key: 'well', x: -10, z: -0.5, h: 2.2 }, 1);
     this.prop({ key: 'shrine', x: 8, z: -6, h: 2.8 }, 1);
     this.interacts.push(
       { id: 'shop', pos: SPOTS.shop, label: 'Tiệm Thương Nhân', r: 2.6 },
@@ -238,7 +259,7 @@ export class World {
       const a = (k / 26) * Math.PI * 2 + 0.1, r = TOWN_R - 2.2;
       const x = Math.sin(a) * r, z = -Math.cos(a) * r;
       if ([CENTERS.bamboo, CENTERS.swamp, CENTERS.volcano].some((g) => angDist(a, g) < 0.3)) continue;
-      if (Math.hypot(x - SPOTS.arena.x, z - SPOTS.arena.z) < 7 || (x > 5 && x < 21 && z > 3 && z < 15)) continue;
+      if (Math.hypot(x - SPOTS.arena.x, z - SPOTS.arena.z) < 7 || (x > 5 && x < 21 && z > 3 && z < 15) || !this.clearOfHouses(x, z, 1.5) || this.townRoadDist(x, z) < 3) continue;
       if (k % 3) this.prop({ key: k % 2 ? 't_cherry' : 't_willow', x, z, h: 5, flip: k % 2 === 0, sway: 0.5 }, 0.6);
       else this.prop({ key: 'bush', x, z, h: 1.4 });
     }

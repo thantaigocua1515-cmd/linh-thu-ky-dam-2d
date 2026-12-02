@@ -21,7 +21,7 @@ type DKey = 'bamboo' | 'swamp' | 'volcano';
 interface Ghost { bb: Billboard; pet: Billboard | null; ov: Overlay; to: Vec3; p: Presence }
 interface Capture { a: Actor; t: number; stage: number; chance: number; ok: boolean; seal: FxRec }
 /** Saddle height as a fraction of each mount's sprite body height (rider foot anchor). */
-const SEAT: Record<string, number> = { linhho: 0.5, truchung: 0.8, loiung: 0.45, thuymang: 0.35, ngacthu: 0.35, hoakylan: 0.55, nhamquy: 0.5, viemlang: 0.5 };
+const SEAT: Record<string, number> = { thanhloc: 0.5, loiung: 0.45, thuymang: 0.35, hoakylan: 0.55, viemlang: 0.5 };
 const HOURS = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
 const DUN_LV: Record<DKey, number> = { bamboo: 7, swamp: 15, volcano: 23 };
 const DUN_NAME: Record<DKey, string> = { bamboo: 'Trúc Lâm Bí Cảnh', swamp: 'Độc Chiểu Huyệt', volcano: 'Hỏa Diệm Thần Điện' };

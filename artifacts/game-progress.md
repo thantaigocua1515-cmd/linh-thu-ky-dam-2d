@@ -74,3 +74,16 @@ Shim strategy (minimal edits to game logic):
 - QA script `pl2d-work/qa.mjs`: đánh (107→35 máu), thu phục (2→3 thú), Q kỹ năng, R cưỡi, lưu+tải lại giữ 3 thú, vào phụ bản volcano (3 quái đợt 1), 0 lỗi console/404.
 - Deploy: Vercel project riêng `linh-thu-ky-dam-2d`, https://linh-thu-ky-dam-2d.vercel.app, `/api/game` ping → store=redis (prefix `ltkd2:`).
 - Chưa: đánh hết phụ bản/trùm, đấu trường online, chợ, điện thoại thật.
+
+## Vòng sửa 3 (yêu cầu 02/12 14:10)
+Yêu cầu: (1) tối ưu UI điện thoại, (2) nhân vật/linh thú/công trình bay khỏi mặt đất, vị trí nhà + tileset chưa hợp lý, (3) chỉ linh thú đặc trưng mới cưỡi được.
+Chẩn đoán:
+- Foot anchor trong manifest chỉ lấy từ ảnh rotation hướng nam (pack.py) → các hướng/khung khác lơ lửng. Sửa: foot theo từng hàng (kind+dir).
+- Props pixen có đế khối đất (diamond grass/stone) → trông như đặt trên bục. Thử tạo lại view 'side' prompt "no ground/no base" (out/t2).
+- Ground: mỗi ô 0.5 đơn vị dùng 1 tile phẳng → răng cưa. Có sẵn Wang tileset 16 ô (out/world/raw/ts_<lo>_<up>.json + .corners.json, tile 32px): grass_path, plaza_water, bamboo_mud, rock_poison, ash_lava. Cần renderer Wang theo góc + thêm cặp thiếu.
+- Town: tường thành vòng tròn bằng sprite lặp trông như cột chồng; nhà rải rác không có đường.
+- Mobile: .win border-image quá dày ở 390px, brow bị bóp còn 1 cột chữ; shop row tràn; landscape chật.
+- Mount: thu hẹp còn thanhloc, viemlang, thuymang, hoakylan, loiung (bỏ linhho, truchung, ngacthu, nhamquy). Starter mount → thanhloc. Save cũ có mount không hợp lệ → null.
+Đã làm (chưa commit): feet theo hàng trong pack.py + Renderer; mount whitelist (thanhloc, loiung, thuymang, hoakylan, viemlang), starter mount thanhloc, loadSave bỏ mount không hợp lệ; Renderer.bake Wang (CELL=2, WANG_PAIRS, TILE_IMAGES preload); pack_wang.py chỉnh màu theo CANON; World: TOWN_ROADS, HOUSES, hàng rào bụi thay tường; CSS mobile gộp 1 khối cuối file + landscape. Props side-view mới copy từ pl2d-work/out/t2_dst/props.
+Còn: copy props còn lại (board, portal_*, t_willow, mushroom, rock_lava), tileset bamboo_path, QA (qa.mjs, ride.mjs, mpanels.mjs, views.mjs), commit/push/deploy.
+Verified: tsc OK, build OK, NO_THREE; qa.mjs ERRS 0 (bắt, cưỡi R, reload, dungeon); mountwl.mjs: chỉ thanhloc/loiung/thuymang/hoakylan/viemlang cưỡi được; mobile 390×844 + 844×390 screenshots OK. Còn: t_swamp vẫn có đế cỏ nhỏ; chưa thử điện thoại thật.
